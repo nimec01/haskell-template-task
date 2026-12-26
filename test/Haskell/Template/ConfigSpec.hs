@@ -31,6 +31,7 @@ import Data.Aeson (Value (..), toJSON)
 import Data.Aeson.Key (fromString)
 import Data.Aeson.KeyMap (delete)
 import qualified Data.Aeson.KeyMap as KM (lookup, member)
+import Data.Aeson.Types (emptyObject, parseEither, parseJSON)
 import Data.Either.Extra (mapLeft)
 import qualified Data.String.Interpolate as SI (i)
 
@@ -48,6 +49,14 @@ evaluateCheck configString = withSystemTempDirectory "haskell-template-task" $ \
 
 spec :: Spec
 spec = describe "Task config" $ do
+  describe "fromEmptyObject" $ do
+    it "accepts an empty object as TemplateConfig" $
+      (parseEither parseJSON emptyObject :: Either String TemplateConfig)
+        `shouldSatisfy` isRight
+    it "accepts an empty object as FeedbackConfig" $
+      (parseEither parseJSON emptyObject :: Either String FeedbackConfig)
+        `shouldSatisfy` isRight
+
   describe "defaultCode" $ do
     it "should have rigorousValidation enabled" $ do
       (config, _, _) <- processConfig (fail . show) (const $ pure ()) defaultCode
