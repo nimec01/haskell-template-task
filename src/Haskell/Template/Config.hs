@@ -469,9 +469,10 @@ enforceMinValue
   -> String
   -> ConfigSetting (Maybe a)
   -> Parser (ConfigSetting (Maybe a))
-enforceMinValue minValue errorMsg (ConfigSetting wasDefault maybeValue) =
-  ConfigSetting wasDefault
-    <$> maybe (pure Nothing) (\value -> if value >= minValue then pure (Just value) else fail errorMsg) maybeValue
+enforceMinValue minimumValue errorMsg setting = do
+  unless (maybe True (>= minimumValue) (value setting)) $
+    fail errorMsg
+  pure setting
 
 string :: String -> Doc
 string = text . pack
