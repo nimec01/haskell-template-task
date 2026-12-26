@@ -84,9 +84,9 @@ maybeCheckIO asError offerReplacement additionalMessage code = do
   codeAST <- parse (fail . show) [] code
   let config =
         CaseOfWithMaybeConfig {
-          status = ConfigSetting False $ if asError then Reject else Hint
-          , offerReplacement = ConfigSetting False offerReplacement
-          , additionalMessage = ConfigSetting False additionalMessage
+          status = ConfigSetting undefined $ if asError then Reject else Hint
+          , offerReplacement = ConfigSetting undefined offerReplacement
+          , additionalMessage = ConfigSetting undefined additionalMessage
           }
   baseEnv <- loadBase
   getMaybeFeedback (pure . show) config (annotate baseEnv codeAST)
