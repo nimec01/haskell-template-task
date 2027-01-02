@@ -68,12 +68,11 @@ import Haskell.Template.Config (
   Status (..),
   TaskConfig (..),
   TemplateConfig (..),
-  extractModuleNameFromSource,
  )
 import Haskell.Template.Detection.Guards (Reason (..), detectRedundantGuardCondition)
 import Haskell.Template.Detection.Helper (getOriginalAnnotation)
 import Haskell.Template.Detection.Maybe (collectIfsWithMaybeChecks)
-import Haskell.Template.Helper (bloc, parse)
+import Haskell.Template.Helper (bloc, extractModuleNameFromSource, parse)
 import Language.Haskell.HLint (hlint)
 import Language.Haskell.Interpreter (
   Extension (UnknownExtension),

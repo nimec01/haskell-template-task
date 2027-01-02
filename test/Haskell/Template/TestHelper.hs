@@ -16,10 +16,10 @@ import Haskell.Template.Config (
   HaskellConfig (..),
   TaskConfig (..),
   defaultCode,
-  encodeToYaml,
   processConfig,
   toInstance,
  )
+import Haskell.Template.Helper (encodeToYaml)
 import Haskell.Template.Task (
   grade,
  )

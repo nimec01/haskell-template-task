@@ -24,9 +24,9 @@ import Haskell.Template.Config (
   TemplateConfig (..),
   defaultCode,
   defaultHaskellConfig,
-  encodeToYaml,
   processConfig,
  )
+import Haskell.Template.Helper (encodeToYaml)
 import Haskell.Template.Task (checkConfig)
 import Haskell.Template.TestHelper (adjustedDefaultConfig, encode)
 import System.IO.Temp (withSystemTempDirectory)

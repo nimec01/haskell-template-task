@@ -34,10 +34,10 @@ import Haskell.Template.Config (
   Status (..),
   TaskConfig (..),
   defaultCode,
-  encodeToYaml,
   processConfig,
   toInstance,
  )
+import Haskell.Template.Helper (encodeToYaml)
 import Haskell.Template.TestHelper (adjustedDefaultConfig)
 import qualified Language.Haskell.Exts as E
 import System.Directory (

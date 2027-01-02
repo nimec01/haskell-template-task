@@ -34,9 +34,7 @@ module Haskell.Template.Config (
   HaskellInstance (..),
   toInstance,
   HaskellConfig (..),
-  encodeToYaml,
   defaultHaskellConfig,
-  extractModuleNameFromSource,
 ) where
 
 import Autolib.Reader (Reader (..), getInput, reading, setInput)
@@ -67,12 +65,10 @@ import Data.List.HT (removeEach)
 import Data.Maybe (fromJust, isJust)
 import qualified Data.String.Interpolate as SI (i)
 import qualified Data.Text as T (pack, unpack)
-import Data.Text.Encoding (decodeUtf8Lenient)
 import Data.Text.Lazy (pack)
 import Data.Yaml (Parser, decodeEither')
-import Data.Yaml.Pretty (defConfig, encodePretty, setConfCompare)
 import GHC.Generics (Generic, Rep)
-import Haskell.Template.Helper (parse)
+import Haskell.Template.Helper (encodeToYaml, extractModuleNameFromSource, parse)
 import Haskell.Template.Instances (deriveConfigInstances)
 import Haskell.Template.TypeHelper (recordFieldNames)
 import Language.Haskell.Exts (
@@ -84,7 +80,6 @@ import Language.Haskell.Exts (
 import qualified Language.Haskell.Exts as E (Module, SrcSpanInfo)
 import Numeric.Natural (Natural)
 import Text.PrettyPrint.Leijen.Text (Doc, text)
-import Text.Regex.PCRE.Heavy (re, scan)
 
 configExplanation :: String
 configExplanation =
@@ -559,13 +554,6 @@ splitBy p = dropOdd . groupBy (\l r -> not (p l) && not (p r))
     dropOdd [x] = [x]
     dropOdd (x : _ : xs) = x : dropOdd xs
 
-extractModuleNameFromSource :: String -> String
-extractModuleNameFromSource source = case scan moduleNameRegex source of
-  ((_, [modName]) : _) -> modName
-  _ -> "Main"
-  where
-    moduleNameRegex = [re|(?m)^\s*module\s+([A-Z][A-Za-z0-9_']*(\.[A-Z][A-Za-z0-9_']*)*)|]
-
 processConfig
   :: Monad m
   => (forall a. Doc -> m a)
@@ -681,9 +669,6 @@ instance ToDoc HaskellConfig where
         , ToDoc.text initialCode
         ]
         ++ map ToDoc.text otherModules
-
-encodeToYaml :: ToJSON a => a -> String
-encodeToYaml = T.unpack . decodeUtf8Lenient . encodePretty (setConfCompare compare defConfig)
 
 defaultHaskellConfig :: HaskellConfig
 defaultHaskellConfig = reading defaultCode

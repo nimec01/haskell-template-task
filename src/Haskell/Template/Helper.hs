@@ -1,10 +1,21 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE RankNTypes #-}
 
-module Haskell.Template.Helper (parse, rejectParse, bloc) where
+module Haskell.Template.Helper (
+  parse,
+  rejectParse,
+  bloc,
+  encodeToYaml,
+  extractModuleNameFromSource,
+) where
 
+import Data.Aeson (ToJSON)
 import Data.List.Extra (takeEnd)
+import qualified Data.Text as T (unpack)
+import Data.Text.Encoding (decodeUtf8Lenient)
 import Data.Text.Lazy (pack)
+import Data.Yaml.Pretty (defConfig, encodePretty, setConfCompare)
 import Language.Haskell.Exts (
   Extension,
   Module,
@@ -17,6 +28,7 @@ import Language.Haskell.Exts (
   readExtensions,
  )
 import Text.PrettyPrint.Leijen.Text (Doc, text, vcat)
+import Text.Regex.PCRE.Heavy (re, scan)
 
 parse
   :: Monad m
@@ -53,3 +65,13 @@ bloc :: [String] -> Doc
 bloc codeLines =
   let dash = text $ pack $ '+' : replicate 30 '-'
   in vcat [dash, vcat $ map (text . pack . ("| " ++)) codeLines, dash]
+
+encodeToYaml :: ToJSON a => a -> String
+encodeToYaml = T.unpack . decodeUtf8Lenient . encodePretty (setConfCompare compare defConfig)
+
+extractModuleNameFromSource :: String -> String
+extractModuleNameFromSource source = case scan moduleNameRegex source of
+  ((_, [modName]) : _) -> modName
+  _ -> "Main"
+  where
+    moduleNameRegex = [re|(?m)^\s*module\s+([A-Z][A-Za-z0-9_']*(\.[A-Z][A-Za-z0-9_']*)*)|]

@@ -12,12 +12,12 @@ import Haskell.Template.Config (
   ConfigSetting (..),
   Status (..),
   TaskConfig (..),
-  encodeToYaml,
  )
 import Haskell.Template.Detection.Guards (
   Reason (..),
   detectRedundantGuardCondition,
  )
+import Haskell.Template.Helper (encodeToYaml)
 import Haskell.Template.TestHelper (adjustedDefaultConfig, evaluateGrade)
 import Language.Haskell.Exts (ParseResult (..), parse, prettyPrint)
 import Language.Haskell.Names (annotate, loadBase)

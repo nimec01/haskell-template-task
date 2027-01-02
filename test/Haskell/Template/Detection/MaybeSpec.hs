@@ -14,9 +14,8 @@ import Haskell.Template.Config (
   ConfigSetting (..),
   Status (..),
   TaskConfig (..),
-  encodeToYaml,
  )
-import Haskell.Template.Helper (parse)
+import Haskell.Template.Helper (encodeToYaml, parse)
 import Haskell.Template.Task (getMaybeFeedback)
 import Haskell.Template.TestHelper (
   adjustedDefaultConfig,
