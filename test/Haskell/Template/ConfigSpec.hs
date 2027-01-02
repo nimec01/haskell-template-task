@@ -61,7 +61,7 @@ normalizeHaskellConfig :: HaskellConfig -> HaskellConfig
 normalizeHaskellConfig config =
   config {
     initialCode = normalizeTrailingNewlines (initialCode config)
-    , otherModules = [(name, normalizeTrailingNewlines source) | (name, source) <- otherModules config]
+    , otherModules = map normalizeTrailingNewlines (otherModules config)
     }
   where
     normalizeTrailingNewlines = dropWhileEnd (== '\n')
@@ -101,7 +101,7 @@ spec = describe "Task config" $ do
       config <- processConfig (fail . show) (const $ pure ()) code
       moduleName config `shouldBe` "Task"
       initialCode config `shouldBe` "module Task where\n"
-      otherModules config `shouldBe` [("A", "module A where\n"), ("B", "module B where\n")]
+      otherModules config `shouldBe` ["module A where\n", "module B where\n"]
 
   describe "defaultCode" $ do
     it "should have rigorousValidation enabled" $ do

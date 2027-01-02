@@ -36,12 +36,13 @@ module Haskell.Template.Config (
   HaskellConfig (..),
   encodeToYaml,
   defaultHaskellConfig,
+  extractModuleNameFromSource,
 ) where
 
 import Autolib.Reader (Reader (..), getInput, reading, setInput)
 import Autolib.ToDoc (ToDoc (..))
 import qualified Autolib.ToDoc as ToDoc (text, vcat)
-import Control.Monad (unless)
+import Control.Monad (unless, when)
 import Data.Aeson (
   FromJSON (..),
   Options (omitNothingFields),
@@ -60,7 +61,7 @@ import Data.Aeson.Types (GToJSON, Object, Zero, emptyObject, parseMaybe)
 import qualified Data.ByteString.Char8 as BS
 import Data.Functor.Barbie (FunctorB, Rec (..), bmap)
 import Data.Functor.Identity (Identity (..), runIdentity)
-import Data.List (groupBy, intercalate, intersperse, isPrefixOf)
+import Data.List (groupBy, intercalate, intersperse, isPrefixOf, uncons)
 import Data.List.Extra (replace)
 import Data.List.HT (removeEach)
 import Data.Maybe (fromJust, isJust)
@@ -77,17 +78,13 @@ import Haskell.Template.TypeHelper (recordFieldNames)
 import Language.Haskell.Exts (
   Extension (..),
   KnownExtension (..),
-  Module (..),
-  ModuleHead (..),
-  ModuleName (..),
-  ParseResult (..),
   parseExtension,
-  parseFileContentsWithExts,
   prettyExtension,
  )
 import qualified Language.Haskell.Exts as E (Module, SrcSpanInfo)
 import Numeric.Natural (Natural)
 import Text.PrettyPrint.Leijen.Text (Doc, text)
+import Text.Regex.PCRE.Heavy (re, scan)
 
 configExplanation :: String
 configExplanation =
@@ -562,28 +559,12 @@ splitBy p = dropOdd . groupBy (\l r -> not (p l) && not (p r))
     dropOdd [x] = [x]
     dropOdd (x : _ : xs) = x : dropOdd xs
 
-nameModules
-  :: Monad m
-  => (forall a. String -> m a)
-  -> [Extension]
-  -> [String]
-  -> m ((String, String), [(String, String)])
-nameModules reject exts modules =
-  case withNames exts modules of
-    ParseFailed _ msg ->
-      reject $ "Please contact a tutor sending the following error report:\n" <> msg
-    ParseOk [] -> reject "No modules"
-    ParseOk (m : ms) -> return (m, ms)
-
-withNames :: [Extension] -> [String] -> ParseResult [(String, String)]
-withNames exts = mapM $ \source -> do
-  parsed <- parseFileContentsWithExts exts source
-  pure (parsedModuleName parsed, source)
-
-parsedModuleName :: Module l -> String
-parsedModuleName (Module _ (Just (ModuleHead _ (ModuleName _ n) _ _)) _ _ _) = n
-parsedModuleName (Module _ Nothing _ _ _) = "Main"
-parsedModuleName _ = error "unsupported module type"
+extractModuleNameFromSource :: String -> String
+extractModuleNameFromSource source = case scan moduleNameRegex source of
+  ((_, [modName]) : _) -> modName
+  _ -> "Main"
+  where
+    moduleNameRegex = [re|(?m)^\s*module\s+([A-Z][A-Za-z0-9_']*(\.[A-Z][A-Za-z0-9_']*)*)|]
 
 processConfig
   :: Monad m
@@ -597,8 +578,10 @@ processConfig
 processConfig reject inform rawConfig = do
   (completedConfig, modules) <- splitConfigAndModules reject rawConfig
   inform $ string $ "Effective configuration (including injected defaults):\n" ++ show completedConfig
-  let exts = value $ languageExtensions completedConfig
-  ((moduleName, initialCode), otherModules) <- nameModules (reject . string) exts modules
+  when (null modules) $ reject "No modules provided"
+  let
+    (initialCode, otherModules) = fromJust (uncons modules)
+    moduleName = extractModuleNameFromSource initialCode
   pure HaskellConfig {taskConfig = completedConfig, ..}
 
 {- | Returns the sample solution to be shown to students.
@@ -630,7 +613,7 @@ toInstance HaskellConfig {moduleName = taskName, initialCode = template, ..} =
     , maxAllowedLineLength = value $ maxLineLength taskConfig
     , semanticsAfter = value $ syntaxCutoff feedback
     , semanticsDisabled = value $ disableSemantics feedback
-    , remainingModules
+    , remainingModules = map (\m -> (extractModuleNameFromSource m, m)) remainingModules'
     , taskName
     , template
     , templateMatchAst =
@@ -647,11 +630,11 @@ toInstance HaskellConfig {moduleName = taskName, initialCode = template, ..} =
           else Nothing
     }
   where
-    (sampleSolution, remainingModules) =
+    (sampleSolution, remainingModules') =
       fromJust $
         lookup
           "SampleSolution"
-          [(name, (m, ms)) | ((name, m), ms) <- removeEach otherModules]
+          [(extractModuleNameFromSource m, (m, ms)) | (m, ms) <- removeEach otherModules]
     renamedSampleSolution = replace "SampleSolution" taskName sampleSolution
     parsedSampleSolutionAst =
       fromJust $
@@ -680,7 +663,7 @@ data HaskellConfig = HaskellConfig {
   moduleName :: String
   , initialCode :: String
   , taskConfig :: TaskConfig
-  , otherModules :: [(String, String)]
+  , otherModules :: [String]
   }
   deriving (Generic, Show)
 
@@ -697,7 +680,7 @@ instance ToDoc HaskellConfig where
       $ [ ToDoc.text (encodeToYaml taskConfig) <> ToDoc.text configExplanation
         , ToDoc.text initialCode
         ]
-        ++ map (ToDoc.text . snd) otherModules
+        ++ map ToDoc.text otherModules
 
 encodeToYaml :: ToJSON a => a -> String
 encodeToYaml = T.unpack . decodeUtf8Lenient . encodePretty (setConfCompare compare defConfig)

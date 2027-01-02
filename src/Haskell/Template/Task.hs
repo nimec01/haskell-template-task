@@ -68,6 +68,7 @@ import Haskell.Template.Config (
   Status (..),
   TaskConfig (..),
   TemplateConfig (..),
+  extractModuleNameFromSource,
  )
 import Haskell.Template.Detection.Guards (Reason (..), detectRedundantGuardCondition)
 import Haskell.Template.Detection.Helper (getOriginalAnnotation)
@@ -185,7 +186,7 @@ checkConfig
   -> m ()
 checkConfig reject inform path HaskellConfig {..} = do
   checkUnsafe reject initialCode
-  mapM_ (checkUnsafe reject . snd) otherModules
+  mapM_ (checkUnsafe reject) otherModules
   let TaskConfig {
         maxLineLength
         , codeAnalysisConfig =
@@ -226,13 +227,14 @@ checkConfig reject inform path HaskellConfig {..} = do
     $ "You may not enable these forbidden language extensions: "
       ++ intercalate ", " (map E.prettyExtension usedForbiddenExtensions)
 
-  checkUniqueness (moduleName : map fst otherModules)
+  let otherModulesWithNames = map (\m -> (extractModuleNameFromSource m, m)) otherModules
+  checkUniqueness (moduleName : map extractModuleNameFromSource otherModules)
   inform $ string $ "Parsing template module " <> moduleName
   templateAst <- parse reject exts initialCode
   rejectForbiddenPragmas reject templateAst
   mapM_ (checkLineLength reject initialCode . subtract 1) $ value maxLineLength
-  parseModule exts `mapM_` otherModules
-  case lookup "SampleSolution" [(name, (src, rest)) | ((name, src), rest) <- removeEach otherModules] of
+  parseModule exts `mapM_` otherModulesWithNames
+  case lookup "SampleSolution" [(name, (src, rest)) | ((name, src), rest) <- removeEach otherModulesWithNames] of
     Nothing -> reject "It is mandatory to provide a sample solution."
     Just (sampleSolution, others) -> when (value rigorousValidation) $ do
       let stricterCodeAnalysisConfig =
