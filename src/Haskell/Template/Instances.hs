@@ -67,12 +67,17 @@ deriveConfigInstances :: [TH.Name] -> [TH.Name] -> TH.Q [TH.Dec]
 deriveConfigInstances configTypes wrappers =
   fmap concat $ forM configTypes $ \configType ->
     fmap concat $ forM wrappers $ \wrapper ->
-      forM [''Show, ''Reader, ''ToDoc] $ \className ->
-        pure $
-          TH.StandaloneDerivD
-            Nothing
-            []
-            ( TH.AppT
-                (TH.ConT className)
-                (TH.AppT (TH.ConT configType) (TH.ConT wrapper))
-            )
+      forM
+        ( if TH.nameBase wrapper == "ConfigSetting"
+            then [''Show]
+            else [''Show, ''Reader, ''ToDoc]
+        )
+        $ \className ->
+          pure $
+            TH.StandaloneDerivD
+              Nothing
+              []
+              ( TH.AppT
+                  (TH.ConT className)
+                  (TH.AppT (TH.ConT configType) (TH.ConT wrapper))
+              )

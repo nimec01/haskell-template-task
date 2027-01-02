@@ -272,7 +272,7 @@ data ConfigSetting a = ConfigSetting {
   isInjected :: Bool
   , value :: a
   }
-  deriving (Generic, Reader, Show, ToDoc)
+  deriving Show
 
 instance ToJSON a => ToJSON (ConfigSetting a) where
   toJSON = toJSON . value
@@ -407,7 +407,7 @@ data FeedbackConfig = FeedbackConfig {
   , provideSampleSolution :: ConfigSetting Bool
   , messageOnCloningSampleSolution :: ConfigSetting (Maybe String)
   }
-  deriving (Generic, Reader, Show, ToDoc)
+  deriving (Generic, Show)
 
 instance ToJSON FeedbackConfig where
   toJSON = configToJSON
@@ -517,12 +517,9 @@ $( deriveConfigInstances
  )
 
 deriving instance Show TaskConfig
+
 deriving instance Show HaskellInstance
-
-deriving instance Reader TaskConfig
 deriving instance Reader HaskellInstance
-
-deriving instance ToDoc TaskConfig
 deriving instance ToDoc HaskellInstance
 
 string :: String -> Doc
@@ -653,7 +650,7 @@ data HaskellConfig = HaskellConfig {
   , taskConfig :: TaskConfig
   , otherModules :: [String]
   }
-  deriving (Generic, Show)
+  deriving Show
 
 instance Reader HaskellConfig where
   atomic_readerPrec _ = do
