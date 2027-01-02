@@ -18,7 +18,7 @@ import Haskell.Template.Detection.Guards (
   Reason (..),
   detectRedundantGuardCondition,
  )
-import Haskell.Template.Helper (adjustedDefaultConfig, evaluateGrade)
+import Haskell.Template.TestHelper (adjustedDefaultConfig, evaluateGrade)
 import Language.Haskell.Exts (ParseResult (..), parse, prettyPrint)
 import Language.Haskell.Names (annotate, loadBase)
 import Test.Hspec (Spec, describe, it, shouldReturn, shouldSatisfy)

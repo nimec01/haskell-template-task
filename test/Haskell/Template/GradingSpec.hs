@@ -6,7 +6,7 @@ import Data.Either (isRight)
 import Data.List (isInfixOf)
 import qualified Data.String.Interpolate as SI (i)
 import Haskell.Template.Config (ConfigSetting (..), FeedbackConfig (..), FeedbackPhase (..), TaskConfig (..))
-import Haskell.Template.Helper (adjustedDefaultConfig, encode, evaluateGrade)
+import Haskell.Template.TestHelper (adjustedDefaultConfig, encode, evaluateGrade)
 import Test.Hspec (Spec, describe, it, shouldSatisfy)
 
 spec :: Spec

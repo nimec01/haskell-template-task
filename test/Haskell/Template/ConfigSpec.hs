@@ -27,8 +27,8 @@ import Haskell.Template.Config (
   encodeToYaml,
   processConfig,
  )
-import Haskell.Template.Helper (adjustedDefaultConfig, encode)
 import Haskell.Template.Task (checkConfig)
+import Haskell.Template.TestHelper (adjustedDefaultConfig, encode)
 import System.IO.Temp (withSystemTempDirectory)
 import Test.Hspec (Spec, describe, it, shouldBe, shouldSatisfy)
 

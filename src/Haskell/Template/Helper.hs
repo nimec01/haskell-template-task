@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RankNTypes #-}
 
-module Haskell.Template.ParseHelper (parse, rejectParse, bloc) where
+module Haskell.Template.Helper (parse, rejectParse, bloc) where
 
 import Data.List.Extra (takeEnd)
 import Data.Text.Lazy (pack)

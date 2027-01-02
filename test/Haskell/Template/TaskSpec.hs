@@ -38,7 +38,7 @@ import Haskell.Template.Config (
   processConfig,
   toInstance,
  )
-import Haskell.Template.Helper (adjustedDefaultConfig)
+import Haskell.Template.TestHelper (adjustedDefaultConfig)
 import qualified Language.Haskell.Exts as E
 import System.Directory (
   getTemporaryDirectory,

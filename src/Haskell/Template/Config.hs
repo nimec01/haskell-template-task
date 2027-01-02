@@ -72,8 +72,8 @@ import Data.Text.Lazy (pack)
 import Data.Yaml (Parser, decodeEither')
 import Data.Yaml.Pretty (defConfig, encodePretty, setConfCompare)
 import GHC.Generics (Generic, Rep)
+import Haskell.Template.Helper (parse)
 import Haskell.Template.Instances (deriveConfigInstances)
-import Haskell.Template.ParseHelper (parse)
 import Haskell.Template.TypeHelper (recordFieldNames)
 import Language.Haskell.Exts (
   Extension (..),

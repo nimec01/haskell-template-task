@@ -5,8 +5,8 @@ module Haskell.Template.MatchSpec where
 import qualified Data.String.Interpolate as SI (i)
 import qualified Text.PrettyPrint.Leijen.Text as PP
 
+import Haskell.Template.Helper (parse)
 import Haskell.Template.Match (Result (..), test)
-import Haskell.Template.ParseHelper (parse)
 import Haskell.Template.Task (matchTemplate, rejectMatch)
 
 import Control.Monad.State.Lazy (State, execState, modify)
@@ -20,7 +20,7 @@ import Haskell.Template.Config (
   TaskConfig (templateConfig),
   TemplateConfig (..),
  )
-import Haskell.Template.Helper (adjustedDefaultConfig)
+import Haskell.Template.TestHelper (adjustedDefaultConfig)
 import Test.Hspec
 
 withAll :: TemplateConfig Identity

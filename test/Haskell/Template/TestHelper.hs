@@ -1,4 +1,4 @@
-module Haskell.Template.Helper (
+module Haskell.Template.TestHelper (
   adjustedDefaultConfig,
   evaluateGrade,
   encode,
