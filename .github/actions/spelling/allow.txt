@@ -49,6 +49,7 @@ snd
 standalone
 thd
 UInt
+uncons
 uncurry
 unlines
 Unsat
